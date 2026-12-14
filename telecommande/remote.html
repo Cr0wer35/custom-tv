@@ -325,7 +325,7 @@
       /* rangée d'outils, comme les outils en haut à droite de l'accueil */
       .outils {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
+        grid-template-columns: repeat(6, 1fr);
         gap: 10px;
       }
       .outil {
@@ -468,7 +468,10 @@
           <path d="M16 9.5l4.5 5M20.5 9.5l-4.5 5" />
         </svg>
       </button>
-      <button class="carte clair outil" data-k="power" aria-label="Veille">
+      <button class="carte clair outil" data-app="reglages" aria-label="Réglages">
+          <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        </button>
+        <button class="carte clair outil" data-k="power" aria-label="Veille">
         <svg viewBox="0 0 24 24">
           <path d="M12 3.5v8" />
           <path d="M6.8 6.6a7.5 7.5 0 1 0 10.4 0" />

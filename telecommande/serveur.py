@@ -183,6 +183,16 @@ KEYS = {
     "rewind": 89,
     "forward": 90,
 }
+def reglages():
+    """Ouvre les réglages d'Android. La touche Réglages de la télécommande physique ne marche plus :
+    Android l'envoie au panneau rapide de l'accueil Google, désactivé, et ne laisse aucune autre appli la prendre."""
+    tgt = ensure()
+    if not tgt:
+        return False
+    r = _sh([ADB, "-s", tgt, "shell", "am", "start", "-a", "android.settings.SETTINGS"], 8)
+    return bool(r and r.returncode == 0)
+
+
 APPS = {
     "netflix": "com.netflix.ninja",
     "youtube": "com.google.android.youtube.tv",
@@ -262,6 +272,8 @@ class H(BaseHTTPRequestHandler):
             p = (q.get("p") or [""])[0]
             if p in APPS:
                 ok = launch(APPS[p])
+            elif p == "reglages":
+                ok = reglages()
         self._send("1" if ok else "0", "text/plain")
 
 
