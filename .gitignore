@@ -1,0 +1,26 @@
+# Construits
+build/
+*.apk
+*.dex
+
+# Clés de signature : à sauvegarder à part, jamais sur GitHub
+*.jks
+*.keystore
+
+# Données propres à la maison
+sauvegarde-*/
+telecommande/projecteur.local.json
+*.log
+
+# Brouillons, captures et extractions brutes (les scripts de bibliotheque/ les régénèrent)
+oeuvres-4k/
+bibliotheque/catalogue-brut.json
+bibliotheque/peintures.json
+bibliotheque/photos.json
+projecteur/ecran.png
+telecommande/apercu.png
+.DS_Store
+__pycache__/
+
+# Maquette de design (images de provenance non vérifiée)
+prototype/

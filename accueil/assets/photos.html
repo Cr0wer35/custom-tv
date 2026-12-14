@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Photos du salon</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:#111214;color:#f4f4f2;font:17px/1.45 -apple-system,system-ui,sans-serif;padding:max(28px,env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:auto}
+h1{font-size:30px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}
+p{color:#b5b6b4}
+label{display:block;margin:26px 0 14px;padding:19px;border-radius:14px;background:#f4f4f2;color:#131415;font-size:19px;font-weight:600;text-align:center}
+label:active{opacity:.8}
+label.off{opacity:.45;pointer-events:none}
+input{position:absolute;width:1px;height:1px;opacity:0}
+input:focus-visible+span{outline:2px solid #131415;outline-offset:6px;border-radius:4px}
+#etat{min-height:26px;color:#f4f4f2}
+progress{width:100%;height:6px;appearance:none;border:0;border-radius:3px;overflow:hidden;background:#2a2c2f;visibility:hidden}
+progress::-webkit-progress-bar{background:#2a2c2f}progress::-webkit-progress-value{background:#f4f4f2}
+h2{font-size:19px;font-weight:600;margin:30px 0 12px}
+ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+li{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#1d1f22}
+li img{width:100%;height:100%;object-fit:cover;display:block}
+li button{position:absolute;right:0;bottom:0;min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:8px 0 0 0;background:#111214d9;color:#f4f4f2;font:600 14px -apple-system,system-ui,sans-serif}
+</style></head><body>
+<h1>Photos du salon</h1>
+<p>Elles vont directement sur la télé, par votre Wi-Fi.</p>
+<label id="bouton"><input id="choix" type="file" accept="image/*" multiple><span>Choisir des photos</span></label>
+<progress id="barre" max="1" value="0"></progress>
+<p id="etat" role="status"></p>
+<h2 id="titre" hidden></h2><ul id="liste"></ul>
+<script>
+const $=i=>document.getElementById(i),base=location.pathname.replace(/\/$/,"");
+const pl=(n,s)=>n+" "+s+(n>1?"s":"");
+// Réduit à la taille de la télé. Une photo verticale est posée entière sur son propre fond flou.
+async function prepare(f){
+  const u=URL.createObjectURL(f),im=new Image();
+  try{
+    im.src=u;await im.decode();
+    const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement("canvas"),x=c.getContext("2d");
+    if(w/h>=1.2){const k=Math.min(1,2200/w);c.width=w*k;c.height=h*k;x.drawImage(im,0,0,c.width,c.height)}
+    else{
+      c.width=1920;c.height=1080;
+      const s=document.createElement("canvas");s.width=48;s.height=27;
+      const sh=w*27/48;s.getContext("2d").drawImage(im,0,(h-sh)/2,w,sh,0,0,48,27);
+      x.imageSmoothingQuality="high";x.drawImage(s,0,0,1920,1080);x.fillStyle="#0007";x.fillRect(0,0,1920,1080);
+      const ph=860,pw=ph*w/h;x.shadowColor="#000a";x.shadowBlur=50;x.shadowOffsetY=14;x.drawImage(im,(1920-pw)/2,110,pw,ph);
+    }
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error("conversion")),"image/jpeg",.88));
+  }finally{URL.revokeObjectURL(u)}
+}
+async function liste(){
+  let t;try{const r=await fetch(base+"/liste");if(!r.ok)throw 0;t=await r.text()}catch(e){$("etat").textContent="La télé ne répond plus. Rouvrez « Ajouter nos photos » sur la télé et scannez le nouveau code.";return}
+  const l=t?t.split("\n"):[];
+  $("titre").hidden=!l.length;$("titre").textContent=pl(l.length,"photo")+" sur la télé";
+  $("liste").replaceChildren(...l.map(n=>{
+    const li=document.createElement("li"),i=new Image(),b=document.createElement("button");
+    i.loading="lazy";i.src=base+"/p/"+n;i.alt="";b.textContent="Retirer";
+    b.onclick=async()=>{b.disabled=true;try{await fetch(base+"/p/"+n,{method:"DELETE"})}catch(e){}liste()};
+    li.append(i,b);return li}));
+}
+$("choix").onchange=async e=>{
+  const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
+  $("bouton").classList.add("off");$("barre").style.visibility="visible";
+  let ok=0,ko=0;
+  for(const f of fs){
+    $("etat").textContent="Envoi "+(ok+ko+1)+" sur "+fs.length+"…";
+    try{const r=await fetch(base+"/photo",{method:"POST",body:await prepare(f)});if(!r.ok)throw 0;ok++}catch(e){ko++}
+    $("barre").value=(ok+ko)/fs.length;
+  }
+  $("barre").style.visibility="hidden";$("barre").value=0;$("bouton").classList.remove("off");
+  await liste();
+  $("etat").textContent=ko?(ok?pl(ok,"photo")+" envoyée"+(ok>1?"s":"")+", ":"")+pl(ko,"photo")+" en échec. Vérifiez que la télé affiche toujours le code, puis réessayez.":pl(ok,"photo")+" ajoutée"+(ok>1?"s":"")+". C'est bon.";
+};
+liste();
+</script></body></html>

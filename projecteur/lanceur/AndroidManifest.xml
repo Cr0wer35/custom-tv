@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tv.salon.lanceur" android:versionCode="2" android:versionName="2.0">
+  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="33"/>
+  <uses-feature android:name="android.software.leanback" android:required="true"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <queries>
+    <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent>
+    <package android:name="com.netflix.ninja"/>
+    <package android:name="com.google.android.youtube.tv"/>
+    <package android:name="com.canal.android.canal"/>
+    <package android:name="com.phlox.tvwebbrowser"/>
+  </queries>
+  <application android:label="Accueil Salon" android:icon="@drawable/banniere" android:banner="@drawable/banniere" android:theme="@style/Plein" android:hardwareAccelerated="true" android:allowBackup="false">
+    <activity android:name=".Accueil" android:exported="true" android:launchMode="singleTask" android:stateNotNeeded="true" android:screenOrientation="landscape" android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode">
+      <intent-filter android:priority="1"><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>
