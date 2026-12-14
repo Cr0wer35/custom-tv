@@ -140,6 +140,23 @@ def launch(pkg):
     return bool(r and r.returncode == 0)
 
 
+# Page de secours à ouvrir dans le navigateur du projecteur quand plus rien ne mène aux réglages
+# (accueil Google désactivé, débogage coupé) : les liens « intent: » ouvrent les écrans d'Android.
+SECOURS = """<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Réglages</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:40px;
+background:#111214;font-family:sans-serif;color:#fff}
+h1{font-weight:500;font-size:44px;margin:0 0 10px}
+a{display:block;width:900px;padding:38px;border-radius:24px;background:#2a2c30;color:#fff;font-size:42px;
+text-align:center;text-decoration:none;outline:none;border:6px solid transparent}
+a:focus,a:hover{background:#f4f4f2;color:#131415;border-color:#fff}
+p{color:#b5b6b4;font-size:26px;margin:0}
+</style></head><body>
+<h1>Accueil du projecteur</h1>
+<a href="/lanceur.apk" autofocus>Installer le nouvel accueil</a>
+<p>Puis : Installer. Si Android le demande, autorise TV Bro à installer des applis.</p>
+</body></html>"""
+
 # touches Android
 KEYS = {
     "up": 19,
@@ -190,6 +207,22 @@ class H(BaseHTTPRequestHandler):
                 self._send(page())
             except OSError:
                 self._send("remote.html introuvable", code=500)
+        elif self.path.rstrip("/") in ("/r", "/reglages"):
+            self._send(SECOURS)
+        elif self.path == "/lanceur.apk":
+            apk = os.path.join(HERE, "..", "projecteur", "lanceur", "build", "lanceur.apk")
+            try:
+                with open(apk, "rb") as f:
+                    data = f.read()
+            except OSError:
+                self._send("lanceur.apk introuvable : lancer projecteur/lanceur/construire.sh", code=404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/vnd.android.package-archive")
+            self.send_header("Content-Disposition", 'attachment; filename="lanceur.apk"')
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
         else:
             self._send("", code=404)
 
@@ -221,7 +254,10 @@ def main():
         or "<ip-du-mac>"
     )
     print(f"Télécommande prête :  http://{ip}:{PORT_WEB}")
-    print("Projecteur : recherche en cours (retrouvé au plus tard au 1er appui)", flush=True)
+    print(
+        "Projecteur : recherche en cours (retrouvé au plus tard au 1er appui)",
+        flush=True,
+    )
     srv.serve_forever()
 
 

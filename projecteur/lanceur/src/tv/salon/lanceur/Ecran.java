@@ -167,6 +167,10 @@ final class Ecran extends View {
     // ---------- télécommande ----------
     boolean touche(KeyEvent e) {
         int kc = e.getKeyCode(), a = e.getAction();
+        if (kc == KeyEvent.KEYCODE_SETTINGS) {       // bouton Réglages de la télécommande (l'accueil Google ne le gère plus)
+            if (a == KeyEvent.ACTION_UP) demarrer(new Intent(Settings.ACTION_SETTINGS));
+            return true;
+        }
         boolean ok = kc == KeyEvent.KEYCODE_DPAD_CENTER || kc == KeyEvent.KEYCODE_ENTER || kc == KeyEvent.KEYCODE_NUMPAD_ENTER;
         boolean l = kc == KeyEvent.KEYCODE_DPAD_LEFT, rt = kc == KeyEvent.KEYCODE_DPAD_RIGHT,
                 u = kc == KeyEvent.KEYCODE_DPAD_UP, d = kc == KeyEvent.KEYCODE_DPAD_DOWN, back = kc == KeyEvent.KEYCODE_BACK;
