@@ -59,6 +59,7 @@ final class Hud extends View implements Choreographer.FrameCallback {
     BRANDS.put("com.amazon.amazonvideo.livingroom", new Brand("prime", "Prime Video", 0xff0578ff));
     BRANDS.put("deezer.android.app", new Brand("deezer", "Deezer", 0xff17111f));
     BRANDS.put("com.tcl.browser", new Brand(null, "Navigateur", 0xff2b5560));
+    BRANDS.put("com.phlox.tvwebbrowser", new Brand(null, "Navigateur", 0xff2b5560));
     BRANDS.put("com.disney.disneyplus", new Brand("disney", "Disney+", 0xff0a3a52));
     BRANDS.put("fr.tf1.mytf1", new Brand("tf1", "TF1+", 0xff0a1a5c));
     BRANDS.put("fr.m6.m6replay", new Brand("m6", "M6+", 0xff15161a));
@@ -370,7 +371,9 @@ final class Hud extends View implements Choreographer.FrameCallback {
           panel = null;
           start(new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(x.getId())));
         }));
-        rows.add(new Row("Chaînes TV", null, false, () -> { panel = null; launch("com.tcl.tv"); }));
+        if (getContext().getPackageManager().getLeanbackLaunchIntentForPackage("com.tcl.tv") != null)
+          rows.add(new Row("Chaînes TV", null, false, () -> { panel = null; launch("com.tcl.tv"); }));
+        if (rows.isEmpty()) rows.add(new Row("Aucune source", null, false, () -> panel = null));
     }
     row = Math.min(row, rows.size() - 1);
   }

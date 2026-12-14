@@ -4,13 +4,13 @@ Accueils maison pour Google TV, sans pub et sans superflu, pilotés depuis un Ma
 
 | Dossier | Appareil | Ce que c'est |
 |---|---|---|
-| `accueil/` | Télé (TCL, Google TV) | Accueil en verre (OpenGL), veille « tableau » avec ~1 200 œuvres, photos envoyées depuis l'iPhone par QR code. |
-| `projecteur/lanceur/` | Vidéoprojecteur (JMGO PicoFlix, Google TV) | Version légère du même accueil : une seule vue dessinée, pas d'OpenGL, pour un appareil à 1,8 Go de RAM. |
+| `accueil/` | Télé (TCL) et vidéoprojecteur (JMGO PicoFlix), Google TV | Accueil en verre (OpenGL), veille « tableau » avec ~1 200 œuvres, photos envoyées depuis l'iPhone par QR code. La même appli sur les deux ; sous 2,2 Go de RAM (le projecteur), elle rend sa mémoire graphique dès qu'une appli passe devant. |
+| `projecteur/lanceur/` | Vidéoprojecteur | Ancien accueil léger (une vue dessinée, sans OpenGL), gardé comme secours ; plus installé. |
 | `telecommande/` | Téléphone | Télécommande web sans pub pour le projecteur : le Mac relaie les touches par ADB. |
 | `bibliotheque/` | — | Scripts qui construisent le catalogue d'œuvres depuis Wikidata et Wikimedia Commons. |
 | racine, `projecteur/` | — | Scripts réversibles : choisir l'accueil, alléger, écran de veille, vitesse des animations, sauvegarde. |
 
-Les deux applis sont indépendantes (`tv.salon.accueil` et `tv.salon.lanceur`) mais partagent le style : police, cartes, gestes.
+La télécommande web reprend le même style que l'accueil : police, cartes, tableau en fond.
 
 ## Prérequis
 
@@ -23,8 +23,9 @@ Les deux applis sont indépendantes (`tv.salon.accueil` et `tv.salon.lanceur`) m
 Pas de Gradle : chaque appli se construit avec un script.
 
 ```sh
-accueil/construire.sh <ip:port>            # télé
-projecteur/lanceur/construire.sh <ip:port> # projecteur
+accueil/construire.sh [ip:port]            # construit ; installe sur la télé si une adresse est donnée
+projecteur/installer.sh <ip:port>          # projecteur : installe accueil/build/accueil.apk
+                                           # (coupe puis remet la vérification des installs ADB)
 ```
 
 Le port ADB change à chaque redémarrage et à chaque réactivation du débogage sans fil. Pour le retrouver :

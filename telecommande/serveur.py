@@ -153,9 +153,17 @@ a:focus,a:hover{background:#f4f4f2;color:#131415;border-color:#fff}
 p{color:#b5b6b4;font-size:26px;margin:0}
 </style></head><body>
 <h1>Accueil du projecteur</h1>
-<a href="/lanceur.apk" autofocus>Installer le nouvel accueil</a>
+<a href="/accueil.apk" autofocus>Installer le nouvel accueil</a>
 <p>Puis : Installer. Si Android le demande, autorise TV Bro à installer des applis.</p>
 </body></html>"""
+
+# Fichiers de l'accueil réutilisés par la page (même police, mêmes logos, même tableau) : liste fermée.
+FICHIERS = {
+    "/police.ttf": ("../accueil/assets/police.ttf", "font/ttf"),
+    "/fond.jpg": ("../projecteur/lanceur/assets/fond.jpg", "image/jpeg"),
+}
+for _n in ("netflix", "youtube", "canal"):
+    FICHIERS[f"/logos/{_n}.png"] = (f"../accueil/assets/logos/{_n}.png", "image/png")
 
 # touches Android
 KEYS = {
@@ -207,19 +215,33 @@ class H(BaseHTTPRequestHandler):
                 self._send(page())
             except OSError:
                 self._send("remote.html introuvable", code=500)
+        elif self.path in FICHIERS:
+            chemin, ctype = FICHIERS[self.path]
+            try:
+                with open(os.path.join(HERE, chemin), "rb") as f:
+                    data = f.read()
+            except OSError:
+                self._send("", code=404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "max-age=86400")
+            self.end_headers()
+            self.wfile.write(data)
         elif self.path.rstrip("/") in ("/r", "/reglages"):
             self._send(SECOURS)
-        elif self.path == "/lanceur.apk":
-            apk = os.path.join(HERE, "..", "projecteur", "lanceur", "build", "lanceur.apk")
+        elif self.path == "/accueil.apk":
+            apk = os.path.join(HERE, "..", "accueil", "build", "accueil.apk")
             try:
                 with open(apk, "rb") as f:
                     data = f.read()
             except OSError:
-                self._send("lanceur.apk introuvable : lancer projecteur/lanceur/construire.sh", code=404)
+                self._send("accueil.apk introuvable : lancer accueil/construire.sh", code=404)
                 return
             self.send_response(200)
             self.send_header("Content-Type", "application/vnd.android.package-archive")
-            self.send_header("Content-Disposition", 'attachment; filename="lanceur.apk"')
+            self.send_header("Content-Disposition", 'attachment; filename="accueil.apk"')
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)

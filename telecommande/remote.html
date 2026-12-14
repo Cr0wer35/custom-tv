@@ -11,663 +11,547 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="theme-color" content="#0a0b0f" />
+    <meta name="apple-mobile-web-app-title" content="Projecteur" />
+    <meta name="theme-color" content="#131415" />
     <title>Projecteur</title>
+<link rel="icon" href="data:,">
     <style>
+      /* Même direction artistique que l'accueil de la télé : Hanken Grotesk, blanc cassé, encre, cartes sombres,
+   tableau en fond sous un voile, et le « focus » blanc qui grossit légèrement. */
+      @font-face {
+        font-family: "Hanken";
+        src: url("/police.ttf") format("truetype");
+        font-weight: 100 900;
+        font-display: swap;
+      }
       :root {
-        color-scheme: dark;
+        --blanc: #f4f4f2;
+        --encre: #131415;
+        --carte: rgba(23, 24, 26, 0.86);
+        --doux: #b5b6b4;
+        --trait: rgba(255, 255, 255, 0.14);
+        --r: 14px;
       }
       * {
         box-sizing: border-box;
+        margin: 0;
+        padding: 0;
         -webkit-tap-highlight-color: transparent;
-        -webkit-user-select: none;
-        user-select: none;
         touch-action: manipulation;
-        font-family:
-          -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui,
-          sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
       }
       html,
       body {
         height: 100%;
-        margin: 0;
+        background: transparent;
+        overscroll-behavior: none;
       }
       body {
-        color: #fff;
-        background: #07080c;
-        background-image:
-          radial-gradient(
-            90% 55% at 50% -8%,
-            rgba(70, 96, 150, 0.38),
-            transparent 60%
-          ),
-          radial-gradient(
-            70% 50% at 50% 110%,
-            rgba(40, 54, 88, 0.3),
-            transparent 60%
-          ),
-          linear-gradient(#0a0b10, #07080c);
+        font-family:
+          "Hanken",
+          -apple-system,
+          sans-serif;
+        color: var(--blanc);
+        min-height: 100dvh;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 26px;
-        min-height: 100%;
-        overflow: hidden;
-        padding: max(20px, env(safe-area-inset-top)) 18px
-          max(20px, env(safe-area-inset-bottom));
+        gap: 22px;
+        padding: calc(env(safe-area-inset-top) + 18px) 20px
+          calc(env(safe-area-inset-bottom) + 20px);
+        max-width: 460px;
+        margin: 0 auto;
+        position: relative;
+      }
+      html {
+        background: #000;
+      }
+      .fond {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        background: #000 url("/fond.jpg") center / cover no-repeat;
+      }
+      .fond::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(0, 0, 0, 0.62) 0%,
+          rgba(0, 0, 0, 0.18) 26%,
+          rgba(0, 0, 0, 0.3) 50%,
+          rgba(0, 0, 0, 0.82) 100%
+        );
       }
 
-      .head {
+      /* en-tête : l'heure et la date comme sur l'écran */
+      .tete {
         display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        color: #9aa2b6;
-        letter-spacing: 0.2px;
-        margin-top: 2px;
+        gap: 12px;
+        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
       }
-      .dot {
+      .heure {
+        font-weight: 600;
+        font-size: 44px;
+        letter-spacing: -0.5px;
+      }
+      .horloge {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.05;
+      }
+      .jour {
+        font-weight: 500;
+        font-size: 17px;
+        white-space: nowrap;
+        margin-top: 4px;
+      }
+      .etat {
+        align-self: center;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--doux);
+        background: var(--carte);
+        border: 1px solid var(--trait);
+        border-radius: 999px;
+        padding: 6px 11px 6px 9px;
+      }
+      .point {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: #34d06a;
-        box-shadow: 0 0 10px #34d06a;
-        transition: 0.3s;
+        background: #5bd17a;
+        box-shadow: 0 0 8px #5bd17a;
       }
-      .dot.off {
-        background: #e0564b;
-        box-shadow: 0 0 10px #e0564b;
-      }
-
-      /* verre */
-      .g {
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.1),
-          rgba(255, 255, 255, 0.045)
-        );
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        backdrop-filter: blur(22px) saturate(150%);
-        -webkit-backdrop-filter: blur(22px) saturate(150%);
-        box-shadow:
-          0 10px 34px rgba(0, 0, 0, 0.5),
-          inset 0 1px 0 rgba(255, 255, 255, 0.18),
-          inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      .point.off {
+        background: #e5484d;
+        box-shadow: 0 0 8px #e5484d;
       }
 
-      button {
-        border: 0;
-        background: none;
-        color: #fff;
-        cursor: pointer;
-        padding: 0;
-        transition:
-          transform 0.08s ease,
-          background 0.18s,
-          box-shadow 0.18s;
-      }
-      button:active {
-        transform: scale(0.94);
-      }
-
-      .wrap {
-        width: 100%;
-        max-width: 340px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 18px;
-      }
-
-      /* applis */
-      .apps {
+      /* cartes : les mêmes que sur l'accueil (16:9, coins 14, fond sombre) */
+      .carte {
+        background: var(--carte);
+        border: 1px solid var(--trait);
+        border-radius: var(--r);
+        color: var(--blanc);
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr 1fr;
-        gap: 10px;
+        place-items: center;
+        cursor: pointer;
+        font: inherit;
         width: 100%;
+        transition:
+          transform 0.12s ease,
+          background 0.12s ease,
+          box-shadow 0.12s ease;
       }
-      .app {
-        border-radius: 18px;
-        height: 72px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
+      .carte:active,
+      .carte.appui {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 4px var(--blanc);
       }
-      .app:active {
-        box-shadow:
-          0 4px 16px rgba(0, 0, 0, 0.5),
-          inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      }
-      .app .lbl {
-        font-size: 11px;
-        color: #aeb6c7;
-        font-weight: 600;
-        letter-spacing: 0.2px;
-      }
-      .logo {
-        width: 30px;
-        height: 30px;
-        display: block;
+      .carte.clair:active,
+      .carte.clair.appui {
+        background: var(--blanc);
+        color: var(--encre);
       }
 
-      /* centre : pavé + volume */
-      .mid {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        width: 100%;
-        justify-content: center;
+      .applis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
       }
-
-      .pad {
+      .appli {
+        aspect-ratio: 16 / 9;
         position: relative;
-        width: min(66vw, 250px);
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: radial-gradient(
-          circle at 50% 38%,
-          rgba(255, 255, 255, 0.12),
-          rgba(255, 255, 255, 0.05) 60%,
-          rgba(255, 255, 255, 0.03)
-        );
-        box-shadow:
-          0 14px 40px rgba(0, 0, 0, 0.55),
-          inset 0 1px 0 rgba(255, 255, 255, 0.2),
-          inset 0 0 0 1px rgba(255, 255, 255, 0.1);
       }
-      .wedge {
+      .appli img {
         position: absolute;
         inset: 0;
-        border-radius: 50%;
-        background: transparent;
-      }
-      .wedge:active {
-        background: radial-gradient(
-          circle at var(--cx, 50%) var(--cy, 50%),
-          rgba(255, 255, 255, 0.16),
-          transparent 55%
-        );
-      }
-      .wedge.up {
-        clip-path: polygon(50% 50%, 0 0, 100% 0);
-        --cx: 50%;
-        --cy: 18%;
-      }
-      .wedge.right {
-        clip-path: polygon(50% 50%, 100% 0, 100% 100%);
-        --cx: 82%;
-        --cy: 50%;
-      }
-      .wedge.down {
-        clip-path: polygon(50% 50%, 100% 100%, 0 100%);
-        --cx: 50%;
-        --cy: 82%;
-      }
-      .wedge.left {
-        clip-path: polygon(50% 50%, 0 100%, 0 0);
-        --cx: 18%;
-        --cy: 50%;
-      }
-      .chev {
-        position: absolute;
-        color: #b8c0d2;
+        margin: auto;
+        width: 58%;
+        height: 50%;
+        object-fit: contain;
         pointer-events: none;
-        width: 22px;
-        height: 22px;
       }
-      .chev.up {
-        top: 16px;
-        left: 50%;
-        transform: translateX(-50%);
+      .appli svg {
+        width: 30%;
+        height: 54%;
+        pointer-events: none;
       }
-      .chev.down {
-        bottom: 16px;
-        left: 50%;
-        transform: translateX(-50%);
+      .nom {
+        font-weight: 600;
+        font-size: 15px;
+        text-align: center;
+        margin-top: 8px;
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
       }
-      .chev.left {
-        left: 16px;
-        top: 50%;
-        transform: translateY(-50%);
+
+      /* croix directionnelle */
+      .milieu {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
       }
-      .chev.right {
-        right: 16px;
-        top: 50%;
-        transform: translateY(-50%);
+      .croix {
+        position: relative;
+        width: 250px;
+        height: 250px;
+        flex: none;
+        border-radius: 50%;
+        background: var(--carte);
+        border: 1px solid var(--trait);
+        overflow: hidden;
+      }
+      .dir {
+        position: absolute;
+        border: 0;
+        background: transparent;
+        color: var(--blanc);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .dir svg {
+        width: 26px;
+        height: 26px;
+        pointer-events: none;
+      }
+      .dir:active,
+      .dir.appui {
+        background: rgba(244, 244, 242, 0.16);
+      }
+      .haut {
+        top: 0;
+        left: 25%;
+        width: 50%;
+        height: 30%;
+      }
+      .bas {
+        bottom: 0;
+        left: 25%;
+        width: 50%;
+        height: 30%;
+      }
+      .gauche {
+        left: 0;
+        top: 25%;
+        width: 30%;
+        height: 50%;
+      }
+      .droite {
+        right: 0;
+        top: 25%;
+        width: 30%;
+        height: 50%;
       }
       .ok {
         position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        width: 40%;
-        height: 40%;
+        inset: 0;
+        margin: auto;
+        width: 104px;
+        height: 104px;
         border-radius: 50%;
-        font-size: 17px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        color: #f2f4fa;
-        background: linear-gradient(
-          180deg,
-          rgba(255, 255, 255, 0.22),
-          rgba(255, 255, 255, 0.08)
-        );
-        border: 1px solid rgba(255, 255, 255, 0.28);
-        box-shadow:
-          0 6px 18px rgba(0, 0, 0, 0.45),
-          inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        background: #1d1e21;
+        border: 1px solid var(--trait);
+        color: var(--blanc);
+        font:
+          600 22px "Hanken",
+          sans-serif;
+        cursor: pointer;
+        transition:
+          transform 0.12s ease,
+          background 0.12s ease,
+          color 0.12s ease,
+          box-shadow 0.12s ease;
       }
-      .ok:active {
-        transform: translate(-50%, -50%) scale(0.92);
+      .ok:active,
+      .ok.appui {
+        background: var(--blanc);
+        color: var(--encre);
+        transform: scale(1.06);
+        box-shadow: 0 0 0 4px rgba(244, 244, 242, 0.35);
       }
 
-      .vol {
-        width: 62px;
-        align-self: stretch;
-        border-radius: 22px;
+      .volume {
+        width: 76px;
+        height: 250px;
+        flex: none;
         display: flex;
         flex-direction: column;
         overflow: hidden;
       }
-      .vol button {
+      .volume button {
         flex: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #cdd3e0;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--blanc);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
       }
-      .vol button:active {
-        background: rgba(255, 255, 255, 0.1);
+      .volume button:active,
+      .volume button.appui {
+        background: var(--blanc);
+        color: var(--encre);
       }
-      .vol .sep {
-        height: 1px;
-        background: rgba(255, 255, 255, 0.12);
-      }
-      .vol svg {
+      .volume svg {
         width: 24px;
         height: 24px;
+        pointer-events: none;
       }
-
-      /* barre d'icônes */
-      .bar {
-        display: flex;
-        gap: 12px;
+      .volume .sep {
+        height: 1px;
         width: 100%;
-        justify-content: center;
+        background: var(--trait);
       }
-      .ib {
-        flex: 1;
-        height: 60px;
-        border-radius: 19px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #cdd3e0;
-      }
-      .ib:active {
-        background: rgba(255, 255, 255, 0.1);
-      }
-      .ib svg {
-        width: 25px;
-        height: 25px;
-      }
-
-      .pwr {
-        width: 100%;
-        height: 56px;
-        border-radius: 19px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        color: #e8695f;
-      }
-      .pwr .lbl {
-        font-size: 14px;
+      .volume .vol {
         font-weight: 600;
-        color: #e8695f;
-      }
-      .pwr svg {
-        width: 22px;
-        height: 22px;
-      }
-      .pwr:active {
-        background: rgba(224, 86, 75, 0.14);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        color: var(--doux);
+        padding: 6px 0;
+        text-align: center;
+        width: 100%;
       }
 
-      .toast {
+      /* rangée d'outils, comme les outils en haut à droite de l'accueil */
+      .outils {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+      .outil {
+        aspect-ratio: 1;
+      }
+      .outil svg {
+        width: 24px;
+        height: 24px;
+        pointer-events: none;
+      }
+
+      .bulle {
         position: fixed;
         left: 50%;
-        bottom: 16px;
-        transform: translateX(-50%) translateY(10px);
-        background: rgba(224, 86, 75, 0.95);
-        color: #fff;
-        padding: 9px 16px;
-        border-radius: 13px;
-        font-size: 13px;
+        bottom: calc(env(safe-area-inset-bottom) + 24px);
+        transform: translate(-50%, 20px);
+        background: #17181a;
+        color: var(--blanc);
+        border-radius: 12px;
+        padding: 13px 20px;
         font-weight: 500;
+        font-size: 16px;
         opacity: 0;
-        transition: 0.22s;
+        transition: 0.2s;
         pointer-events: none;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        white-space: nowrap;
       }
-      .toast.show {
+      .bulle.vue {
         opacity: 1;
-        transform: translateX(-50%) translateY(0);
+        transform: translate(-50%, 0);
+      }
+      svg {
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
     </style>
   </head>
   <body>
-    <div class="head"><span id="dot" class="dot"></span>Projecteur</div>
+    <div class="fond"></div>
 
-    <div class="wrap">
-      <div class="apps">
-        <button class="g app" onclick="app('netflix')" aria-label="Netflix">
-          <svg class="logo" viewBox="0 0 100 128" aria-hidden="true">
-            <rect x="8" y="4" width="19" height="120" fill="#B1060F" />
-            <rect x="73" y="4" width="19" height="120" fill="#B1060F" />
-            <polygon points="8,4 27,4 92,124 73,124" fill="#E50914" />
-          </svg>
-          <span class="lbl">Netflix</span>
+    <header class="tete">
+      <div class="horloge">
+        <span class="heure" id="heure">--:--</span>
+        <span class="jour" id="jour"></span>
+      </div>
+      <span class="etat"><span class="point" id="point"></span>Projecteur</span>
+    </header>
+
+    <section class="applis">
+      <div>
+        <button class="carte appli" data-app="netflix" aria-label="Netflix">
+          <img src="/logos/netflix.png" alt="" />
         </button>
-        <button class="g app" onclick="app('youtube')" aria-label="YouTube">
-          <svg
-            class="logo"
-            viewBox="0 0 128 90"
-            aria-hidden="true"
-            style="width: 40px"
-          >
-            <rect x="2" y="2" width="124" height="86" rx="24" fill="#FF0000" />
-            <polygon points="52,26 52,64 88,45" fill="#fff" />
-          </svg>
-          <span class="lbl">YouTube</span>
+        <div class="nom">Netflix</div>
+      </div>
+      <div>
+        <button class="carte appli" data-app="youtube" aria-label="YouTube">
+          <img src="/logos/youtube.png" alt="" />
         </button>
-        <button class="g app" onclick="app('canal')" aria-label="Canal+">
-          <svg class="logo" viewBox="0 0 128 128" aria-hidden="true">
-            <rect x="6" y="30" width="116" height="68" rx="16" fill="#111" />
-            <text
-              x="50"
-              y="76"
-              font-size="30"
-              font-weight="800"
-              fill="#fff"
-              font-family="-apple-system,Helvetica,Arial"
-              text-anchor="middle"
-              letter-spacing="-1"
-            >
-              canal
-            </text>
-            <text
-              x="100"
-              y="72"
-              font-size="30"
-              font-weight="800"
-              fill="#fff"
-              text-anchor="middle"
-            >
-              +
-            </text>
-          </svg>
-          <span class="lbl">Canal+</span>
+        <div class="nom">YouTube</div>
+      </div>
+      <div>
+        <button class="carte appli" data-app="canal" aria-label="Canal+">
+          <img src="/logos/canal.png" alt="" />
         </button>
-        <button class="g app" onclick="app('browser')" aria-label="Navigateur">
-          <svg
-            class="logo"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#7fa8ff"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18" />
-            <path d="M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18" />
+        <div class="nom">Canal+</div>
+      </div>
+      <div>
+        <button class="carte appli" data-app="browser" aria-label="Navigateur">
+          <svg viewBox="0 0 40 40" style="stroke-width: 3.2">
+            <circle cx="20" cy="20" r="16" />
+            <ellipse cx="20" cy="20" rx="7.2" ry="16" />
+            <path d="M4 20h32" />
           </svg>
-          <span class="lbl">Web</span>
+        </button>
+        <div class="nom">Navigateur</div>
+      </div>
+    </section>
+
+    <section class="milieu">
+      <div class="croix">
+        <button class="dir haut" data-k="up" aria-label="Haut">
+          <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg>
+        </button>
+        <button class="dir droite" data-k="right" aria-label="Droite">
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+        <button class="dir bas" data-k="down" aria-label="Bas">
+          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        <button class="dir gauche" data-k="left" aria-label="Gauche">
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+        </button>
+        <button class="ok" data-k="ok">OK</button>
+      </div>
+      <div class="carte volume">
+        <button data-k="volup" aria-label="Monter le son">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+        </button>
+        <div class="vol">VOL</div>
+        <div class="sep"></div>
+        <button data-k="voldown" aria-label="Baisser le son">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
         </button>
       </div>
+    </section>
 
-      <div class="mid">
-        <div class="g pad">
-          <button class="wedge up" onclick="k('up')" aria-label="Haut"></button>
-          <button
-            class="wedge right"
-            onclick="k('right')"
-            aria-label="Droite"
-          ></button>
-          <button
-            class="wedge down"
-            onclick="k('down')"
-            aria-label="Bas"
-          ></button>
-          <button
-            class="wedge left"
-            onclick="k('left')"
-            aria-label="Gauche"
-          ></button>
-          <svg
-            class="chev up"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6 15 12 9 18 15" />
-          </svg>
-          <svg
-            class="chev down"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-          <svg
-            class="chev left"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="15 6 9 12 15 18" />
-          </svg>
-          <svg
-            class="chev right"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="9 6 15 12 9 18" />
-          </svg>
-          <button class="ok" onclick="k('ok')">OK</button>
-        </div>
-
-        <div class="g vol">
-          <button onclick="k('volup')" aria-label="Volume plus">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="12" y1="6" x2="12" y2="18" />
-              <line x1="6" y1="12" x2="18" y2="12" />
-            </svg>
-          </button>
-          <div class="sep"></div>
-          <button onclick="k('voldown')" aria-label="Volume moins">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <line x1="6" y1="12" x2="18" y2="12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="bar">
-        <button class="g ib" onclick="k('back')" aria-label="Retour">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M9 14 4 9l5-5" />
-            <path d="M4 9h11a5 5 0 0 1 5 5v6" />
-          </svg>
-        </button>
-        <button class="g ib" onclick="k('home')" aria-label="Accueil">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 11 12 4l8 7" />
-            <path d="M6 10v9h12v-9" />
-          </svg>
-        </button>
-        <button class="g ib" onclick="k('mute')" aria-label="Couper le son">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M4 9v6h4l5 4V5L8 9H4z" />
-            <line x1="17" y1="9" x2="22" y2="14" />
-            <line x1="22" y1="9" x2="17" y2="14" />
-          </svg>
-        </button>
-        <button
-          class="g ib"
-          onclick="k('playpause')"
-          aria-label="Lecture / pause"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <line x1="8" y1="5" x2="8" y2="19" />
-            <polygon
-              points="13 5 20 12 13 19"
-              fill="currentColor"
-              stroke="none"
-            />
-          </svg>
-        </button>
-      </div>
-
-      <button class="g pwr" onclick="k('power')" aria-label="Veille">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <line x1="12" y1="3" x2="12" y2="11" />
-          <path d="M6.5 7a8 8 0 1 0 11 0" />
+    <section class="outils">
+      <button class="carte clair outil" data-k="back" aria-label="Retour">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 14L4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
         </svg>
-        <span class="lbl">Veille</span>
       </button>
-    </div>
+      <button class="carte clair outil" data-k="home" aria-label="Accueil">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 10.5L12 4l8 6.5V20h-5.5v-6h-5v6H4z" />
+        </svg>
+      </button>
+      <button
+        class="carte clair outil"
+        data-k="playpause"
+        aria-label="Lecture ou pause"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M6 5v14l8-7z" />
+          <path d="M17 6v12M20.5 6v12" />
+        </svg>
+      </button>
+      <button
+        class="carte clair outil"
+        data-k="mute"
+        aria-label="Couper le son"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" />
+          <path d="M16 9.5l4.5 5M20.5 9.5l-4.5 5" />
+        </svg>
+      </button>
+      <button class="carte clair outil" data-k="power" aria-label="Veille">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3.5v8" />
+          <path d="M6.8 6.6a7.5 7.5 0 1 0 10.4 0" />
+        </svg>
+      </button>
+    </section>
 
-    <div id="toast" class="toast">Projecteur injoignable</div>
+    <div class="bulle" id="bulle"></div>
 
     <script>
-      function buzz() {
+      // heure et date, comme en haut à gauche de l'accueil
+      const H = new Intl.DateTimeFormat("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const J = new Intl.DateTimeFormat("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+      function horloge() {
+        const d = new Date(),
+          j = J.format(d);
+        document.getElementById("heure").textContent = H.format(d);
+        document.getElementById("jour").textContent =
+          j.charAt(0).toUpperCase() + j.slice(1);
+      }
+      horloge();
+      setInterval(horloge, 10000);
+
+      function bulle(m) {
+        const b = document.getElementById("bulle");
+        b.textContent = m;
+        b.classList.add("vue");
+        clearTimeout(b._);
+        b._ = setTimeout(() => b.classList.remove("vue"), 1600);
+      }
+      function point(ok) {
+        document.getElementById("point").className =
+          "point" + (ok ? "" : " off");
+      }
+      async function envoyer(url) {
         try {
           navigator.vibrate && navigator.vibrate(9);
         } catch (e) {}
-      }
-      function dot(ok) {
-        document.getElementById("dot").className = "dot" + (ok ? "" : " off");
-      }
-      function toast(m) {
-        var t = document.getElementById("toast");
-        t.textContent = m;
-        t.classList.add("show");
-        clearTimeout(t._);
-        t._ = setTimeout(function () {
-          t.classList.remove("show");
-        }, 1500);
-      }
-      async function hit(url) {
-        buzz();
         try {
           const r = await fetch(url, { method: "POST" });
           const ok = r.ok && (await r.text()) === "1";
-          dot(ok);
-          if (!ok) toast("Projecteur injoignable");
+          point(ok);
+          if (!ok) bulle("Projecteur injoignable");
         } catch (e) {
-          dot(false);
-          toast("Mac injoignable");
+          point(false);
+          bulle("Mac injoignable");
         }
       }
-      function k(c) {
-        hit("/k?c=" + c);
-      }
-      function app(p) {
-        hit("/app?p=" + p);
-      }
-      // anti-zoom : bloque le double-appui et le pincement (iOS Safari)
-      document.addEventListener(
-        "dblclick",
-        function (e) {
-          e.preventDefault();
-        },
-        { passive: false },
+
+      // un appui = une commande ; la classe « appui » garde l'effet visible même pour un tap très court
+      document.querySelectorAll("[data-k],[data-app]").forEach((el) => {
+        el.addEventListener("pointerdown", () => {
+          el.classList.add("appui");
+          envoyer(
+            el.dataset.k ? "/k?c=" + el.dataset.k : "/app?p=" + el.dataset.app,
+          );
+        });
+        const fin = () => setTimeout(() => el.classList.remove("appui"), 140);
+        el.addEventListener("pointerup", fin);
+        el.addEventListener("pointerleave", fin);
+        el.addEventListener("pointercancel", fin);
+      });
+
+      // anti-zoom (iOS Safari) : double-appui et pincement
+      ["dblclick", "gesturestart"].forEach((t) =>
+        document.addEventListener(t, (e) => e.preventDefault(), {
+          passive: false,
+        }),
       );
-      document.addEventListener(
-        "gesturestart",
-        function (e) {
-          e.preventDefault();
-        },
-        { passive: false },
-      );
-      let _lastTap = 0;
+      let dernier = 0;
       document.addEventListener(
         "touchend",
-        function (e) {
-          const now = Date.now();
-          if (now - _lastTap < 320) e.preventDefault();
-          _lastTap = now;
+        (e) => {
+          const n = Date.now();
+          if (n - dernier < 320) e.preventDefault();
+          dernier = n;
         },
         { passive: false },
       );

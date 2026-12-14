@@ -8,7 +8,7 @@ set -euo pipefail
 ADB="$HOME/Library/Android/sdk/platform-tools/adb"
 DEV="${1:?usage: $0 <ip:port> maison|google}"; CHOIX="${2:?maison ou google}"
 tv() { "$ADB" -s "$DEV" shell "$@" </dev/null | tr -d '\r'; }
-MAISON=tv.salon.lanceur
+MAISON=tv.salon.accueil   # le même accueil que la télé (mode allégé automatique)
 GOOGLE=com.google.android.apps.tv.launcherx
 RECUP=com.google.android.tungsten.setupwraith   # assistant de config entier (Android refuse de couper RecoveryActivity seul)
 accueil() { tv cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1; }
