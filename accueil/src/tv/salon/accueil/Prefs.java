@@ -21,6 +21,9 @@ final class Prefs {
   final List<String> apps;
   int style;
   boolean frame;
+  /** Luminosité du tableau en veille, en pourcentage (choisie parmi LUMIERES). */
+  int lumiere;
+  static final int[] LUMIERES = {100, 80, 60, 40};
   String collection;
   private final Map<String, List<Art>> all;
   private final Context ctx;
@@ -37,6 +40,7 @@ final class Prefs {
     }
     style = sp.getInt("style", GLASS);
     frame = sp.getBoolean("cadre", true);
+    lumiere = sp.getInt("lumiere", 60);
     all = Art.collections(c);
     refresh();
   }
@@ -63,6 +67,6 @@ final class Prefs {
   void saveArt(int i) { sp.edit().putInt("art:" + collection, i).apply(); }
 
   void save() {
-    sp.edit().putString("apps", TextUtils.join(",", apps)).putInt("style", style).putBoolean("cadre", frame).putString("collection", collection).apply();
+    sp.edit().putString("apps", TextUtils.join(",", apps)).putInt("style", style).putBoolean("cadre", frame).putInt("lumiere", lumiere).putString("collection", collection).apply();
   }
 }

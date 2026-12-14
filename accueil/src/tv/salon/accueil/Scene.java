@@ -29,6 +29,8 @@ final class Scene implements GLSurfaceView.Renderer {
 
   // Écrits par l'interface, lus par le rendu.
   volatile float frame;
+  /** Luminosité du tableau une fois la veille installée (1 = pleine). */
+  volatile float lumiere = 1;
   volatile float mat, blobX, blobY, blobW, blobH, blobR, scroll;
   volatile int cards, style;
   volatile boolean ready;
@@ -259,6 +261,7 @@ final class Scene implements GLSurfaceView.Renderer {
     common(s, g);
     GLES30.glUniform1f(loc("m"), m);
     GLES30.glUniform1f(loc("fr"), frame);
+    GLES30.glUniform1f(loc("lu"), lumiere);
     GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3);
     if (g > 0 && style != Prefs.MATTE) {
       use(glass);

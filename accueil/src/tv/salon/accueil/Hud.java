@@ -128,6 +128,7 @@ final class Hud extends View implements Choreographer.FrameCallback {
     scene.style = prefs.style;
     scene.cards = prefs.apps.size();
     scene.frame = prefs.frame ? FRAME : 0;
+    scene.lumiere = prefs.lumiere / 100f;
     show();
     float[] t = target();
     bx = t[0]; by = t[1]; bw = t[2]; bh = t[3]; br = t[4];
@@ -352,6 +353,13 @@ final class Hud extends View implements Choreographer.FrameCallback {
       case "Réglages":
         rows.add(new Row("Cartes", null, false, Prefs.STYLES[prefs.style], () -> { prefs.style = (prefs.style + 1) % Prefs.STYLES.length; prefs.save(); }));
         rows.add(new Row("Cadre en veille", null, false, prefs.frame ? "Fin" : "Sans", () -> { prefs.frame = !prefs.frame; scene.frame = prefs.frame ? FRAME : 0; prefs.save(); }));
+        rows.add(new Row("Luminosité en veille", null, false, prefs.lumiere + " %", () -> {
+          int i = 0;
+          while (i < Prefs.LUMIERES.length && Prefs.LUMIERES[i] != prefs.lumiere) i++;
+          prefs.lumiere = Prefs.LUMIERES[(i + 1) % Prefs.LUMIERES.length];
+          scene.lumiere = prefs.lumiere / 100f;
+          prefs.save();
+        }));
         rows.add(new Row("Voir la veille", null, false, () -> sleep(true)));
         rows.add(new Row("Réglages de la télé", null, false, () -> { panel = null; start(new Intent(Settings.ACTION_SETTINGS)); }));
         break;

@@ -3,7 +3,7 @@ precision highp float;
 // Passe plein écran : le tableau, l'assombrissement derrière l'interface et le liseré de la veille.
 uniform sampler2D A, P;
 uniform vec4 ca, cp;
-uniform float k, m, g, fr;
+uniform float k, m, g, fr, lu;
 uniform vec2 R;
 out vec4 o;
 void main() {
@@ -18,5 +18,6 @@ void main() {
     if (d < 0.) c = d > -1.6 ? vec3(.17, .165, .155) : vec3(0.);   // noir, pour prolonger le bord de la télé
     else c *= 1. - .20 * m * exp(-d / 5.);
   }
+  c *= mix(1., lu, m);   // en veille, le tableau baisse à la luminosité choisie (Réglages)
   o = vec4(c, 1.);
 }
